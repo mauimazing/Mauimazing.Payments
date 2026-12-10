@@ -39,11 +39,12 @@ internal static class PaymentValidation
 		return set;
 	}
 
-	public static bool CanUse(PaymentMerchant merchant, PaymentProvider provider) => FindProblem(merchant, provider) is null;
+	public static bool CanUse(PaymentMerchant merchant, PaymentProvider provider, Version? iosVersion = null) =>
+		FindProblem(merchant, provider, iosVersion) is null;
 
-	public static void ThrowIfUnusable(PaymentRequest request, PaymentProvider provider, string parameterName)
+	public static void ThrowIfUnusable(PaymentRequest request, PaymentProvider provider, string parameterName, Version? iosVersion = null)
 	{
-		if (FindProblem(request.Merchant, provider) is { } problem)
+		if (FindProblem(request.Merchant, provider, iosVersion) is { } problem)
 		{
 			throw new ArgumentException(problem, parameterName);
 		}
@@ -71,7 +72,7 @@ internal static class PaymentValidation
 		}
 	}
 
-	private static string? FindProblem(PaymentMerchant merchant, PaymentProvider provider)
+	private static string? FindProblem(PaymentMerchant merchant, PaymentProvider provider, Version? iosVersion)
 	{
 		var (name, member, hasSettings, knowsNetwork) = provider switch
 		{
@@ -79,12 +80,12 @@ internal static class PaymentValidation
 				"Google Pay",
 				nameof(PaymentMerchant.GooglePay),
 				merchant.GooglePay is not null,
-				merchant.Networks.Any(static network => PaymentNetworkMap.GetGooglePayName(network) is not null)),
+				PaymentNetworkMap.GetGooglePayNames(merchant.Networks).Count > 0),
 			_ => (
 				"Apple Pay",
 				nameof(PaymentMerchant.ApplePay),
 				merchant.ApplePay is not null,
-				merchant.Networks.Any(static network => PaymentNetworkMap.GetApplePayIdentifier(network) is not null)),
+				PaymentNetworkMap.GetApplePayIdentifiers(merchant.Networks, iosVersion).Count > 0),
 		};
 
 		if (!hasSettings)
@@ -92,6 +93,13 @@ internal static class PaymentValidation
 			return $"The merchant has no settings for {name}. Set {nameof(PaymentMerchant)}.{member}.";
 		}
 
-		return knowsNetwork ? null : $"{name} knows none of the payment networks of the merchant.";
+		if (knowsNetwork)
+		{
+			return null;
+		}
+
+		var version = provider == PaymentProvider.ApplePay && iosVersion is not null ? $" on iOS {iosVersion.ToString(2)}" : string.Empty;
+
+		return $"{name}{version} knows none of the payment networks of the merchant.";
 	}
 }

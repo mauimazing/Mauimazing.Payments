@@ -6,6 +6,8 @@ internal sealed partial class PaymentSheetImplementation
 
 	private static partial PaymentProvider? Provider => null;
 
+	private static partial Version? IosVersion => null;
+
 	private static partial Task<bool> CanMakePaymentsOnMainThreadAsync(PaymentMerchant merchant, CancellationToken cancellationToken) =>
 		Task.FromException<bool>(new FeatureNotSupportedException("This platform has no payment sheet."));
 

@@ -13,7 +13,8 @@ public enum PaymentSheetError
 
 	/// <summary>
 	/// The setup of the app or of the merchant is wrong, for example an app that Google hasn't approved for the
-	/// production environment. Trying again doesn't help until the setup is fixed.
+	/// production environment, or a merchant identifier that the Apple Pay entitlement of the app doesn't list.
+	/// Trying again doesn't help until the setup is fixed.
 	/// </summary>
 	InvalidConfiguration = 1,
 

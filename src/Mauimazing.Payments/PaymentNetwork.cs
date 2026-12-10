@@ -6,7 +6,8 @@ namespace Mauimazing.Payments;
 /// <remarks>
 /// Apple Pay and Google Pay both know the first six networks. Every other network is one that only Apple Pay knows.
 /// A network that a provider doesn't know is left out of the request to that provider, so one
-/// <see cref="PaymentMerchant"/> works for both.
+/// <see cref="PaymentMerchant"/> works for both. Apple Pay added some networks after iOS 15, and such a network is
+/// left out on a device with an older version of iOS.
 /// </remarks>
 public enum PaymentNetwork
 {
@@ -41,12 +42,12 @@ public enum PaymentNetwork
 	Interac = 5,
 
 	/// <summary>
-	/// Bancontact, a network of Belgium. Google Pay doesn't know it.
+	/// Bancontact, a network of Belgium. Google Pay doesn't know it, and Apple Pay knows it from iOS 16.
 	/// </summary>
 	Bancontact = 6,
 
 	/// <summary>
-	/// BankAxept, a network of Norway. Google Pay doesn't know it.
+	/// BankAxept, a network of Norway. Google Pay doesn't know it, and Apple Pay knows it from iOS 17.5.
 	/// </summary>
 	BankAxept = 7,
 
@@ -61,7 +62,7 @@ public enum PaymentNetwork
 	ChinaUnionPay = 9,
 
 	/// <summary>
-	/// Dankort, a network of Denmark. Google Pay doesn't know it.
+	/// Dankort, a network of Denmark. Google Pay doesn't know it, and Apple Pay knows it from iOS 15.1.
 	/// </summary>
 	Dankort = 10,
 
@@ -86,7 +87,7 @@ public enum PaymentNetwork
 	Girocard = 14,
 
 	/// <summary>
-	/// Himyan, a network of Qatar. Google Pay doesn't know it.
+	/// Himyan, a network of Qatar. Google Pay doesn't know it, and Apple Pay knows it from iOS 18.4.
 	/// </summary>
 	Himyan = 15,
 
@@ -96,7 +97,7 @@ public enum PaymentNetwork
 	IdCredit = 16,
 
 	/// <summary>
-	/// Jaywan, a network of the United Arab Emirates. Google Pay doesn't know it.
+	/// Jaywan, a network of the United Arab Emirates. Google Pay doesn't know it, and Apple Pay knows it from iOS 18.4.
 	/// </summary>
 	Jaywan = 17,
 
@@ -111,7 +112,7 @@ public enum PaymentNetwork
 	Maestro = 19,
 
 	/// <summary>
-	/// Meeza, a network of Egypt. Google Pay doesn't know it.
+	/// Meeza, a network of Egypt. Google Pay doesn't know it, and Apple Pay knows it from iOS 17.4.
 	/// </summary>
 	Meeza = 20,
 
@@ -121,7 +122,7 @@ public enum PaymentNetwork
 	Mir = 21,
 
 	/// <summary>
-	/// MyDebit, a network of Malaysia. Google Pay doesn't know it.
+	/// MyDebit, a network of Malaysia. Google Pay doesn't know it, and Apple Pay knows it from iOS 26.
 	/// </summary>
 	MyDebit = 22,
 
@@ -131,17 +132,17 @@ public enum PaymentNetwork
 	Nanaco = 23,
 
 	/// <summary>
-	/// NAPAS, a network of Vietnam. Google Pay doesn't know it.
+	/// NAPAS, a network of Vietnam. Google Pay doesn't know it, and Apple Pay knows it from iOS 17.5.
 	/// </summary>
 	Napas = 24,
 
 	/// <summary>
-	/// PagoBancomat, a network of Italy. Google Pay doesn't know it.
+	/// PagoBancomat, a network of Italy. Google Pay doesn't know it, and Apple Pay knows it from iOS 17.
 	/// </summary>
 	PagoBancomat = 25,
 
 	/// <summary>
-	/// PostFinance, a network of Switzerland. Google Pay doesn't know it.
+	/// PostFinance, a network of Switzerland. Google Pay doesn't know it, and Apple Pay knows it from iOS 16.4.
 	/// </summary>
 	PostFinance = 26,
 
@@ -156,7 +157,7 @@ public enum PaymentNetwork
 	Suica = 28,
 
 	/// <summary>
-	/// T-money, a network of South Korea. Google Pay doesn't know it.
+	/// T-money, a network of South Korea. Google Pay doesn't know it, and Apple Pay knows it from iOS 17.
 	/// </summary>
 	TMoney = 29,
 

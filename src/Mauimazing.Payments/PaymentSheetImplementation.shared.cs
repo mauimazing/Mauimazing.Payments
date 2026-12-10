@@ -6,6 +6,8 @@ internal sealed partial class PaymentSheetImplementation : IPaymentSheet
 
 	private static partial PaymentProvider? Provider { get; }
 
+	private static partial Version? IosVersion { get; }
+
 	public Task<bool> CanMakePaymentsAsync(PaymentMerchant merchant, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(merchant);
@@ -15,7 +17,7 @@ internal sealed partial class PaymentSheetImplementation : IPaymentSheet
 			return rejection;
 		}
 
-		if (Provider is not { } provider || !PaymentValidation.CanUse(merchant, provider))
+		if (Provider is not { } provider || !PaymentValidation.CanUse(merchant, provider, IosVersion))
 		{
 			return Task.FromResult(false);
 		}
@@ -33,7 +35,7 @@ internal sealed partial class PaymentSheetImplementation : IPaymentSheet
 
 		if (Provider is { } provider)
 		{
-			PaymentValidation.ThrowIfUnusable(request, provider, nameof(request));
+			PaymentValidation.ThrowIfUnusable(request, provider, nameof(request), IosVersion);
 		}
 
 		return GetRejection(cancellationToken) ?? RequestPaymentOnPlatformAsync(request, processPayment, cancellationToken);

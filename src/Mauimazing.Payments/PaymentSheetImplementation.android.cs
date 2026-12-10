@@ -33,6 +33,8 @@ internal sealed partial class PaymentSheetImplementation
 
 	private static partial PaymentProvider? Provider => PaymentProvider.GooglePay;
 
+	private static partial Version? IosVersion => null;
+
 	private static partial async Task<bool> CanMakePaymentsOnMainThreadAsync(PaymentMerchant merchant, CancellationToken cancellationToken)
 	{
 		var environment = GooglePayRequest.RequireSettings(merchant).Environment;

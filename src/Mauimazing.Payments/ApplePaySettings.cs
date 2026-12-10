@@ -3,6 +3,10 @@ namespace Mauimazing.Payments;
 /// <summary>
 /// The settings of a <see cref="PaymentMerchant"/> for Apple Pay.
 /// </summary>
+/// <remarks>
+/// The app lists the same merchant identifier in its Apple Pay entitlement,
+/// <c>com.apple.developer.in-app-payments</c>. Without that entry, Apple Pay doesn't show its payment sheet.
+/// </remarks>
 public sealed class ApplePaySettings
 {
 	/// <summary>

@@ -76,4 +76,52 @@ public sealed class PaymentNetworkMapTests
 	[Fact]
 	public void GetApplePayIdentifier_UndefinedNetwork_ReturnsNull() =>
 		Assert.Null(PaymentNetworkMap.GetApplePayIdentifier((PaymentNetwork)9999));
+
+	[Fact]
+	public void GetApplePayIdentifiers_NetworksInAnyOrder_FollowsTheOrderOfTheEnum()
+	{
+		var networks = new HashSet<PaymentNetwork> { PaymentNetwork.Girocard, PaymentNetwork.AmericanExpress, PaymentNetwork.Visa };
+
+		Assert.Equal(["Visa", "AmEx", "girocard"], PaymentNetworkMap.GetApplePayIdentifiers(networks, new Version(15, 0)));
+	}
+
+	[Theory]
+	[InlineData(PaymentNetwork.Dankort, "15.0.2", "15.1")]
+	[InlineData(PaymentNetwork.Bancontact, "15.8.3", "16.0")]
+	[InlineData(PaymentNetwork.PostFinance, "16.3.1", "16.4")]
+	[InlineData(PaymentNetwork.PagoBancomat, "16.7.10", "17.0")]
+	[InlineData(PaymentNetwork.TMoney, "16.7.10", "17.0")]
+	[InlineData(PaymentNetwork.Meeza, "17.3.1", "17.4")]
+	[InlineData(PaymentNetwork.BankAxept, "17.4.1", "17.5")]
+	[InlineData(PaymentNetwork.Napas, "17.4.1", "17.5")]
+	[InlineData(PaymentNetwork.Himyan, "18.3.2", "18.4")]
+	[InlineData(PaymentNetwork.Jaywan, "18.3.2", "18.4")]
+	[InlineData(PaymentNetwork.MyDebit, "18.7", "26.0")]
+	public void GetApplePayIdentifiers_NetworkThatAppleAddedLater_IsThereFromTheIosVersionThatAddedItAndLeftOutBefore(PaymentNetwork network, string versionBefore, string versionThatAddedIt)
+	{
+		var networks = new HashSet<PaymentNetwork> { PaymentNetwork.Visa, network };
+
+		Assert.Equal(["Visa"], PaymentNetworkMap.GetApplePayIdentifiers(networks, Version.Parse(versionBefore)));
+		Assert.Equal(["Visa", PaymentNetworkMap.GetApplePayIdentifier(network)], PaymentNetworkMap.GetApplePayIdentifiers(networks, Version.Parse(versionThatAddedIt)));
+	}
+
+	[Fact]
+	public void GetApplePayIdentifiers_PatchVersionOfTheIosVersionThatAddedANetwork_HasTheNetwork() =>
+		Assert.Equal(["Meeza"], PaymentNetworkMap.GetApplePayIdentifiers(new HashSet<PaymentNetwork> { PaymentNetwork.Meeza }, new Version(17, 4, 1)));
+
+	[Fact]
+	public void GetApplePayIdentifiers_EveryNetworkOnTheOldestSupportedIosVersion_HasTheNetworksThatAppleKnewThen() =>
+		Assert.Equal(21, PaymentNetworkMap.GetApplePayIdentifiers(Enum.GetValues<PaymentNetwork>().ToHashSet(), new Version(15, 0)).Count);
+
+	[Fact]
+	public void GetApplePayIdentifiers_EveryNetworkOnIos26_HasEveryNetwork() =>
+		Assert.Equal(32, PaymentNetworkMap.GetApplePayIdentifiers(Enum.GetValues<PaymentNetwork>().ToHashSet(), new Version(26, 0)).Count);
+
+	[Fact]
+	public void GetApplePayIdentifiers_WithoutAnIosVersion_HasEveryNetwork() =>
+		Assert.Equal(["Visa", "MyDebit"], PaymentNetworkMap.GetApplePayIdentifiers(new HashSet<PaymentNetwork> { PaymentNetwork.MyDebit, PaymentNetwork.Visa }));
+
+	[Fact]
+	public void GetApplePayIdentifiers_OnlyNetworksThatTheIosVersionDoesNotKnow_IsEmpty() =>
+		Assert.Empty(PaymentNetworkMap.GetApplePayIdentifiers(new HashSet<PaymentNetwork> { PaymentNetwork.TMoney, PaymentNetwork.MyDebit }, new Version(16, 0)));
 }

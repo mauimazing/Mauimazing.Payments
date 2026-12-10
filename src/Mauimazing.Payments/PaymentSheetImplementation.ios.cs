@@ -1,14 +1,21 @@
+using PassKit;
+
 namespace Mauimazing.Payments;
 
 internal sealed partial class PaymentSheetImplementation
 {
-	public bool IsSupported => false;
+	public bool IsSupported => PKPaymentAuthorizationController.CanMakePayments;
 
-	private static partial PaymentProvider? Provider => null;
+	private static partial PaymentProvider? Provider => PaymentProvider.ApplePay;
+
+	private static partial Version? IosVersion => Environment.OSVersion.Version;
 
 	private static partial Task<bool> CanMakePaymentsOnMainThreadAsync(PaymentMerchant merchant, CancellationToken cancellationToken) =>
-		Task.FromException<bool>(new FeatureNotSupportedException("This platform has no payment sheet."));
+		Task.FromResult(PKPaymentAuthorizationController.CanMakePaymentsUsingNetworks(GetNetworks(merchant)));
 
 	private static partial void ShowSheetOnMainThread(PaymentRequest request, PaymentFlow flow) =>
-		throw new FeatureNotSupportedException("This platform has no payment sheet.");
+		ApplePaySheet.Show(request, GetNetworks(request.Merchant), flow);
+
+	private static string[] GetNetworks(PaymentMerchant merchant) =>
+		[.. PaymentNetworkMap.GetApplePayIdentifiers(merchant.Networks, IosVersion)];
 }

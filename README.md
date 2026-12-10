@@ -4,7 +4,7 @@
 [![CI](https://github.com/mauimazing/Mauimazing.Payments/actions/workflows/ci.yml/badge.svg)](https://github.com/mauimazing/Mauimazing.Payments/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/mauimazing/Mauimazing.Payments/blob/main/LICENSE)
 
-Google Pay for .NET MAUI. `IPaymentSheet` shows the payment sheet, the system UI in which the user confirms a payment, and hands your app the payment token for your payment processor. The `PayButton` view draws Google's own pay button on your page.
+Apple Pay and Google Pay for .NET MAUI. `IPaymentSheet` shows the payment sheet, the system UI in which the user confirms a payment, and hands your app the payment token for your payment processor. The `PayButton` view draws Google's own pay button on your page.
 Learn more at [mauimazing.com/docs/plugins/payments](https://mauimazing.com/docs/plugins/payments).
 
 [![Plugins for .NET MAUI. One API for Android, iOS, Mac Catalyst and Windows. Get started.](https://raw.githubusercontent.com/mauimazing/Mauimazing.Payments/main/assets/readme-banner-lagoon.svg)](https://mauimazing.com/)
@@ -12,9 +12,10 @@ Learn more at [mauimazing.com/docs/plugins/payments](https://mauimazing.com/docs
 ## Features
 
 - **Google Pay on Android.** `RequestPaymentAsync` shows the payment sheet of Google Pay for a total in your currency, and returns the payment token for your payment processor.
+- **Apple Pay on iOS.** The same call shows the payment sheet of Apple Pay, which stays open while your callback charges the card and then shows the outcome.
 - **The pay button of Google Pay.** The `PayButton` view draws Google's own button on a XAML page, with the wording, the appearance and the corner radius you choose.
 - **The outcome through a callback.** Your callback receives the payment token, charges the card through your server and returns whether the charge worked.
-- **A merchant you describe once.** A `PaymentMerchant` holds the name, the country, the payment networks and the Google Pay settings, and every call takes it.
+- **A merchant you describe once.** A `PaymentMerchant` holds the name, the country, the payment networks and the settings for Apple Pay and Google Pay, and every call takes it.
 - **Card check.** `CanMakePaymentsAsync` tells you whether the user already has a card in one of your payment networks.
 - **A test environment without an account.** Google's test environment needs no registration, so the payment sheet works on the first day.
 - **No code in your activity.** The package brings its own activity and manifest entries, so the Android project of your app needs no changes.
@@ -32,16 +33,16 @@ Learn more at [mauimazing.com/docs/plugins/payments](https://mauimazing.com/docs
 | ------ | --------- | ---------------------- | ------------ | ------------ | -------------------- |
 | 0.x    | 10        | 5.0 (API 21) and later | 15 and later | 15 and later | 10.0.17763 and later |
 
-The pay button and the payment sheet work on Android with Google Play services. On iOS, Mac Catalyst and Windows the package builds, `PayButton` is an empty view, and `IPaymentSheet.IsSupported` is `false`.
+The pay button and the payment sheet work on Android with Google Play services. The payment sheet works on iOS with Apple Pay, where `PayButton` is an empty view. On Mac Catalyst and Windows the package builds, `PayButton` is an empty view, and `IPaymentSheet.IsSupported` is `false`.
 
 ## Demo
 
-The [`samples`](https://github.com/mauimazing/Mauimazing.Payments/tree/main/samples) folder has a .NET MAUI app for Android, iOS, Mac Catalyst and Windows that shows the pay button and the payment sheet of Google Pay in Google's test environment and what the plugin detects on your device. The [sample README](https://github.com/mauimazing/Mauimazing.Payments/blob/main/samples/README.md) explains how to run it on each platform.
+The [`samples`](https://github.com/mauimazing/Mauimazing.Payments/tree/main/samples) folder has a .NET MAUI app for Android, iOS, Mac Catalyst and Windows that shows the pay button and the payment sheet of Google Pay in Google's test environment, the payment sheet of Apple Pay in the iOS Simulator, and what the plugin detects on your device. The [sample README](https://github.com/mauimazing/Mauimazing.Payments/blob/main/samples/README.md) explains how to run it on each platform.
 
 ## Guides
 
 - [Installation](https://mauimazing.com/docs/plugins/payments/installation), the package and the registration
-- [Describe the merchant](https://mauimazing.com/docs/plugins/payments/describe-the-merchant), the payment networks, the Google Pay settings and what the package adds to an Android app
+- [Describe the merchant](https://mauimazing.com/docs/plugins/payments/describe-the-merchant), the payment networks, the settings for Apple Pay and Google Pay and what each platform needs
 - [Show the pay button](https://mauimazing.com/docs/plugins/payments/show-the-pay-button), the `PayButton` view, its wording and its appearance
 - [Request a payment](https://mauimazing.com/docs/plugins/payments/request-a-payment), the callback, the payment token and the result
 
@@ -61,19 +62,20 @@ builder
     .UseMauimazingPayments();
 ```
 
-The Android manifest and the main activity of your app need no changes. A page with a `PayButton` needs the call too, because it registers the handler of the view.
+The Android manifest and the main activity of your app need no changes. An iOS app lists its merchant identifier in the Apple Pay entitlement, as [Describe the merchant](https://mauimazing.com/docs/plugins/payments/describe-the-merchant#apple-pay-setup) shows. A page with a `PayButton` needs the call too, because it registers the handler of the view.
 
 ## Usage
 
 ### Describe the merchant
 
-Build one `PaymentMerchant` for your app. Google's test environment and the payment processor `example` need no account:
+Build one `PaymentMerchant` for your app. Apple Pay takes the merchant identifier that Apple issued to you. Google's test environment and the payment processor `example` need no account:
 
 ```csharp
 public static class Shop
 {
     public static PaymentMerchant Merchant { get; } = new("Example Shop", "DE", [PaymentNetwork.Visa, PaymentNetwork.Mastercard])
     {
+        ApplePay = new ApplePaySettings("merchant.com.example.shop"),
         GooglePay = new GooglePaySettings(GooglePayEnvironment.Test, "example")
         {
             GatewayMerchantId = "exampleGatewayMerchantId",
@@ -94,7 +96,7 @@ Place a `PayButton` on a XAML page. It draws Google's own pay button and runs yo
                     IsVisible="{Binding OfferPaymentSheet}" />
 ```
 
-`PayCommand` stands for a command of your view model that calls `PayAsync` of the next section. `Label`, `Appearance` and `CornerRadius` set the wording, the dark or light look and the corners of the button.
+`PayCommand` stands for a command of your view model that calls `PayAsync` of the next section. `Label`, `Appearance` and `CornerRadius` set the wording, the dark or light look and the corners of the button. On iOS the view is empty, so a button of your own starts the payment there.
 
 ### Request a payment
 
@@ -131,7 +133,7 @@ public class CheckoutViewModel(IPaymentSheet paymentSheet, IMyServer server)
 
 ### Check for a card
 
-`CanMakePaymentsAsync` tells you whether the user already has a card in one of the merchant's payment networks, so you can make Google Pay the first choice:
+`CanMakePaymentsAsync` tells you whether the user already has a card in one of the merchant's payment networks, so you can make the payment sheet the first choice:
 
 ```csharp
 bool hasCard = await paymentSheet.CanMakePaymentsAsync(Shop.Merchant);
@@ -147,7 +149,7 @@ bool isSupported = PaymentSheet.Default.IsSupported;
 
 ## Documentation
 
-See [mauimazing.com/docs/plugins/payments](https://mauimazing.com/docs/plugins/payments) for every member and type, the errors, the pay button, the Google Pay settings and the way from the test environment to production.
+See [mauimazing.com/docs/plugins/payments](https://mauimazing.com/docs/plugins/payments) for every member and type, the errors, the pay button, the setup of Apple Pay, the Google Pay settings and the way from the test environment to production.
 
 ## Development
 

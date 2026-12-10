@@ -89,15 +89,15 @@
                 <VerticalStackLayout Spacing="16">
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Request a payment" Style="{StaticResource CardTitle}" />
-                        <Label Text="The pay button shows the payment sheet in Google's test environment, where no card is charged. A tap calls paymentSheet.RequestPaymentAsync(request, processPayment)." Style="{StaticResource Caption}" />
+                        <Label Text="{Binding RequestCaption}" Style="{StaticResource Caption}" />
                     </VerticalStackLayout>
 
                     <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="10">
                         <Label Text="Merchant" Style="{StaticResource RowName}" />
                         <Label Grid.Column="1" Text="{Binding MerchantName}" Style="{StaticResource RowValue}" />
 
-                        <Label Grid.Row="1" Text="Payment processor" Style="{StaticResource RowName}" />
-                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding PaymentProcessor}" Style="{StaticResource RowValue}" />
+                        <Label Grid.Row="1" Text="{Binding ProviderSettingName}" Style="{StaticResource RowName}" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding ProviderSettingValue}" Style="{StaticResource RowValue}" />
 
                         <Label Grid.Row="2" Text="Line items" Style="{StaticResource RowName}" />
                         <Label Grid.Row="2" Grid.Column="1" Text="{Binding Items}" Style="{StaticResource RowValue}" />
@@ -121,7 +121,7 @@
                           RowDefinitions="Auto,Auto,Auto"
                           ColumnSpacing="12"
                           RowSpacing="10"
-                          IsVisible="{Binding IsSupported}">
+                          IsVisible="{Binding HasPayButton}">
                         <VerticalStackLayout Spacing="2" VerticalOptions="Center">
                             <Label Text="Wording" />
                             <Label Text="PayButton.Label" Style="{StaticResource Caption}" />
@@ -164,6 +164,10 @@
                                         CornerRadius="{Binding CornerRadius}"
                                         Command="{Binding PayCommand}"
                                         IsVisible="{Binding IsSupported}" />
+
+                    <Button Text="Show the payment sheet"
+                            Command="{Binding PayCommand}"
+                            IsVisible="{Binding HasPlainButton}" />
 
                     <Grid ColumnDefinitions="Auto,*">
                         <ActivityIndicator IsRunning="{Binding IsPaying}"

@@ -54,7 +54,8 @@ public sealed class PaymentToken
 	/// </summary>
 	/// <remarks>
 	/// For Google Pay, this is the token string that Google encrypted for the payment processor in
-	/// <see cref="GooglePaySettings.Gateway"/>. For Apple Pay, it is the JSON text of Apple's <c>paymentData</c>.
+	/// <see cref="GooglePaySettings.Gateway"/>. For Apple Pay, it is the JSON text of Apple's <c>paymentData</c>,
+	/// which is empty when Apple sent none.
 	/// </remarks>
 	public string Data { get; }
 
@@ -64,8 +65,8 @@ public sealed class PaymentToken
 	public string? TransactionId { get; }
 
 	/// <summary>
-	/// Gets the payment network of the card as the provider names it, such as <c>VISA</c> from Google Pay, or
-	/// <see langword="null"/> when the provider sent none.
+	/// Gets the payment network of the card as the provider names it, such as <c>VISA</c> from Google Pay and
+	/// <c>Visa</c> from Apple Pay, or <see langword="null"/> when the provider sent none.
 	/// </summary>
 	public string? Network { get; }
 

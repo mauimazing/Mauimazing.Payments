@@ -14,20 +14,8 @@ internal static class PaymentNetworkMap
 			_ => null,
 		};
 
-	public static IReadOnlyList<string> GetGooglePayNames(IReadOnlySet<PaymentNetwork> networks)
-	{
-		var names = new List<string>();
-
-		foreach (var network in networks.Order())
-		{
-			if (GetGooglePayName(network) is { } name)
-			{
-				names.Add(name);
-			}
-		}
-
-		return names;
-	}
+	public static IReadOnlyList<string> GetGooglePayNames(IReadOnlySet<PaymentNetwork> networks) =>
+		Collect(networks, GetGooglePayName);
 
 	public static string? GetApplePayIdentifier(PaymentNetwork network) =>
 		network switch
@@ -65,5 +53,37 @@ internal static class PaymentNetworkMap
 			PaymentNetwork.VPay => "VPay",
 			PaymentNetwork.Waon => "WAON",
 			_ => null,
+		};
+
+	public static IReadOnlyList<string> GetApplePayIdentifiers(IReadOnlySet<PaymentNetwork> networks, Version? iosVersion = null) =>
+		Collect(networks, network => iosVersion is null || iosVersion >= GetFirstIosVersion(network) ? GetApplePayIdentifier(network) : null);
+
+	private static List<string> Collect(IReadOnlySet<PaymentNetwork> networks, Func<PaymentNetwork, string?> getName)
+	{
+		var names = new List<string>();
+
+		foreach (var network in networks.Order())
+		{
+			if (getName(network) is { } name)
+			{
+				names.Add(name);
+			}
+		}
+
+		return names;
+	}
+
+	private static Version GetFirstIosVersion(PaymentNetwork network) =>
+		network switch
+		{
+			PaymentNetwork.Dankort => new Version(15, 1),
+			PaymentNetwork.Bancontact => new Version(16, 0),
+			PaymentNetwork.PostFinance => new Version(16, 4),
+			PaymentNetwork.PagoBancomat or PaymentNetwork.TMoney => new Version(17, 0),
+			PaymentNetwork.Meeza => new Version(17, 4),
+			PaymentNetwork.BankAxept or PaymentNetwork.Napas => new Version(17, 5),
+			PaymentNetwork.Himyan or PaymentNetwork.Jaywan => new Version(18, 4),
+			PaymentNetwork.MyDebit => new Version(26, 0),
+			_ => new Version(15, 0),
 		};
 }

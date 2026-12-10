@@ -4,9 +4,9 @@ A small .NET MAUI app for Android, iOS, Mac Catalyst and Windows that shows the 
 
 ## What it shows
 
-- **Payment sheet support:** whether the device can show a payment sheet (`IPaymentSheet.IsSupported`). The value is `true` on an Android device with Google Play services.
-- **Pay button:** Google's own pay button (`PayButton`), with a picker each for its wording, its appearance and its corner radius. It is visible where `IsSupported` is `true`.
-- **Request a payment:** a tap on the pay button shows the payment sheet of Google Pay for a merchant in Google's test environment, with a total and two line items (`IPaymentSheet.RequestPaymentAsync`). A switch sets whether the callback reports that the charge worked. The page then shows the payment token that the callback received and what the call returned or threw.
+- **Payment sheet support:** whether the device can show a payment sheet (`IPaymentSheet.IsSupported`). The value is `true` on an Android device with Google Play services and on an iOS device that supports Apple Pay.
+- **Pay button:** Google's own pay button (`PayButton`) on Android, with a picker each for its wording, its appearance and its corner radius. On iOS the view is empty, and a plain button starts the payment.
+- **Request a payment:** a tap on the button shows the payment sheet with a total and two line items (`IPaymentSheet.RequestPaymentAsync`): Google Pay for a merchant in Google's test environment on Android, Apple Pay on iOS. A switch sets whether the callback reports that the charge worked. The page then shows the payment token that the callback received and what the call returned or threw. On iOS the payment sheet stays open after a declined charge, and the page counts the attempts.
 - **API:** the calls the app makes and what they return on this device: the injected `IPaymentSheet`, whether the user already has a card (`CanMakePaymentsAsync`), the static `PaymentSheet.Default`, and a check that both return the same instance.
 - **Device:** platform, OS version, model, idiom and whether it runs on a physical device or an emulator/simulator.
 
@@ -22,7 +22,7 @@ The interesting code is in three files:
 
 - The .NET SDK pinned in [`global.json`](../global.json) and the MAUI workload: `dotnet workload install maui`
 - **Android:** the Android SDK, plus an emulator or a phone with USB debugging enabled. The payment sheet comes from Google Play services, so the device needs them and a Google Account that is signed in.
-- **iOS and Mac Catalyst:** a Mac with the Xcode version your MAUI workload requires
+- **iOS and Mac Catalyst:** a Mac with the Xcode version your MAUI workload requires. The iOS app has the Apple Pay entitlement with the merchant identifier `merchant.com.mauimazing.payments.sample`, and its simulator build is signed ad hoc, so it needs no certificate. A physical iPhone needs a merchant identifier of your own Apple Developer account, in [`Entitlements.plist`](Mauimazing.Payments.Sample/Platforms/iOS/Entitlements.plist) and in [`MainViewModel.cs`](Mauimazing.Payments.Sample/MainViewModel.cs).
 - **Windows:** Windows 10 version 1809 or later
 
 ## Run it
@@ -64,6 +64,7 @@ dotnet run --project samples/Mauimazing.Payments.Sample -f net10.0-windows10.0.1
 ## Troubleshooting
 
 - **Android: `XA0137` (`run-as` failed) or "Activity class does not exist".** Unlock the emulator or phone and run again. Android doesn't create app data or start new apps until the device has been unlocked once after boot.
+- **iOS: a change to `Entitlements.plist` has no effect.** Delete the `bin` and `obj` folders of the sample and build again. An incremental build keeps the entitlements of the last full build in the app.
 - **iOS or Mac Catalyst: "This version of .NET for iOS requires Xcode …".** Your Xcode doesn't match the installed workload. Install the Xcode version from the message, or update the workload with `dotnet workload update`.
 
 ## Using the plugin in your own app

@@ -8,6 +8,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 {
 	private static readonly PaymentMerchant _merchant = new("Mauimazing Sample Shop", "DE", [PaymentNetwork.Visa, PaymentNetwork.Mastercard, PaymentNetwork.AmericanExpress])
 	{
+		ApplePay = new ApplePaySettings("merchant.com.mauimazing.payments.sample"),
 		GooglePay = new GooglePaySettings(GooglePayEnvironment.Test, "example") { GatewayMerchantId = "exampleGatewayMerchantId" },
 	};
 
@@ -30,6 +31,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
 	private bool _hasCheckedForCard;
 
+	private int _attempts;
+
 	private string _canMakePaymentsResult = "…";
 
 	private string _paymentStatus;
@@ -45,8 +48,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
 		_paymentSheet = paymentSheet;
 
 		var device = DeviceInfo.Current;
+		var isApplePay = device.Platform == DevicePlatform.iOS;
 
 		IsSupported = paymentSheet.IsSupported;
+		HasPayButton = IsSupported && device.Platform == DevicePlatform.Android;
+		HasPlainButton = IsSupported && isApplePay;
 		StatusGlyph = IsSupported ? "✓" : "✕";
 		StatusTitle = IsSupported ? "The payment sheet is supported" : "The payment sheet isn't supported";
 		StatusDetail = GetStatusDetail(IsSupported, device.Platform);
@@ -61,13 +67,22 @@ public sealed class MainViewModel : INotifyPropertyChanged
 		DeviceKind = device.DeviceType == DeviceType.Virtual ? "Emulator or simulator" : "Physical device";
 
 		MerchantName = _merchant.Name;
-		PaymentProcessor = $"{_merchant.GooglePay?.Gateway} in Google's test environment";
+		ProviderSettingName = isApplePay ? "Merchant identifier" : "Payment processor";
+		ProviderSettingValue = isApplePay
+			? _merchant.ApplePay?.MerchantIdentifier ?? "None"
+			: $"{_merchant.GooglePay?.Gateway} in Google's test environment";
+		RequestCaption = isApplePay
+			? "The button shows the payment sheet of Apple Pay. The iOS Simulator charges no card. A tap calls paymentSheet.RequestPaymentAsync(request, processPayment)."
+			: "The pay button shows the payment sheet in Google's test environment, where no card is charged. A tap calls paymentSheet.RequestPaymentAsync(request, processPayment).";
 		Items = string.Join(", ", _request.Items.Select(item => $"{item.Label} {FormatAmount(item.Amount)}"));
 		Total = $"{FormatAmount(_request.Total)} {_request.CurrencyCode}";
 
-		_paymentStatus = IsSupported
-			? "Tap the pay button to show the payment sheet of Google Pay."
-			: "This device can't show a payment sheet.";
+		_paymentStatus = (IsSupported, isApplePay) switch
+		{
+			(false, _) => "This device can't show a payment sheet.",
+			(true, true) => "Tap the button to show the payment sheet of Apple Pay.",
+			(true, false) => "Tap the pay button to show the payment sheet of Google Pay.",
+		};
 
 		PayCommand = new Command(async () => await PayAsync(), () => IsSupported && !IsPaying);
 	}
@@ -78,6 +93,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
 	public bool IsSupported { get; }
 
+	public bool HasPayButton { get; }
+
+	public bool HasPlainButton { get; }
+
 	public string StatusGlyph { get; }
 
 	public string StatusTitle { get; }
@@ -86,7 +105,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
 	public string MerchantName { get; }
 
-	public string PaymentProcessor { get; }
+	public string ProviderSettingName { get; }
+
+	public string ProviderSettingValue { get; }
+
+	public string RequestCaption { get; }
 
 	public string Items { get; }
 
@@ -146,7 +169,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
 	public string TokenProvider => _token?.Provider.ToString() ?? string.Empty;
 
-	public string TokenData => _token?.Data ?? string.Empty;
+	public string TokenData => _token switch
+	{
+		null => string.Empty,
+		{ Data.Length: 0 } => "Empty",
+		_ => _token.Data,
+	};
 
 	public string TokenNetwork => _token is null ? string.Empty : _token.Network ?? "None";
 
@@ -209,6 +237,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 	private async Task PayAsync()
 	{
 		IsPaying = true;
+		_attempts = 0;
 		SetToken(null);
 		Result = string.Empty;
 		PaymentStatus = "Waiting for the payment sheet…";
@@ -246,7 +275,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
 	private async Task<bool> ChargeAsync(PaymentToken token, CancellationToken cancellationToken)
 	{
 		SetToken(token);
-		PaymentStatus = "The callback has the payment token. A server would charge the card now…";
+		PaymentStatus = ++_attempts == 1
+			? "The callback has the payment token. A server would charge the card now…"
+			: $"The callback has the payment token of attempt {_attempts}. A server would charge the card now…";
 
 		await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
 
@@ -287,13 +318,20 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
 	private static string GetStatusDetail(bool isSupported, DevicePlatform platform)
 	{
-		if (isSupported)
+		if (platform == DevicePlatform.Android)
 		{
-			return "Google Play services can show the payment sheet of Google Pay on this device.";
+			return isSupported
+				? "Google Play services can show the payment sheet of Google Pay on this device."
+				: "Google Play services are missing, turned off or out of date, so Google Pay can't show its payment sheet.";
 		}
 
-		return platform == DevicePlatform.Android
-			? "Google Play services are missing, turned off or out of date, so Google Pay can't show its payment sheet."
-			: "The plugin shows no payment sheet on this platform.";
+		if (platform == DevicePlatform.iOS)
+		{
+			return isSupported
+				? "This device supports Apple Pay, and its restrictions allow payments."
+				: "This device doesn't support Apple Pay, or its restrictions don't allow payments.";
+		}
+
+		return "The plugin shows no payment sheet on this platform.";
 	}
 }

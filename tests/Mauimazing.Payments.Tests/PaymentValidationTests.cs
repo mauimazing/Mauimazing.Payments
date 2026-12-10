@@ -33,6 +33,22 @@ public sealed class PaymentValidationTests
 	}
 
 	[Fact]
+	public void CanUse_MerchantWhoseNetworksApplePayAddedAfterTheIosVersionOfTheDevice_IsFalse()
+	{
+		var merchant = new PaymentMerchant("Example Shop", "KR", [PaymentNetwork.TMoney]) { ApplePay = _applePay };
+
+		Assert.False(PaymentValidation.CanUse(merchant, PaymentProvider.ApplePay, new Version(16, 7)));
+	}
+
+	[Fact]
+	public void CanUse_MerchantWithANetworkThatTheIosVersionOfTheDeviceKnows_IsTrue()
+	{
+		var merchant = new PaymentMerchant("Example Shop", "KR", [PaymentNetwork.TMoney]) { ApplePay = _applePay };
+
+		Assert.True(PaymentValidation.CanUse(merchant, PaymentProvider.ApplePay, new Version(17, 0)));
+	}
+
+	[Fact]
 	public void ThrowIfUnusable_UsableRequest_DoesNotThrow()
 	{
 		var merchant = new PaymentMerchant("Example Shop", "DE", [PaymentNetwork.Visa]) { GooglePay = _googlePay };
@@ -70,6 +86,17 @@ public sealed class PaymentValidationTests
 		var request = new PaymentRequest(merchant, "EUR", 1m);
 
 		Assert.Throws<ArgumentException>("request", () => PaymentValidation.ThrowIfUnusable(request, PaymentProvider.GooglePay, "request"));
+	}
+
+	[Fact]
+	public void ThrowIfUnusable_MerchantWhoseNetworksApplePayAddedAfterTheIosVersionOfTheDevice_ThrowsAndNamesTheVersion()
+	{
+		var merchant = new PaymentMerchant("Example Shop", "KR", [PaymentNetwork.TMoney]) { ApplePay = _applePay };
+		var request = new PaymentRequest(merchant, "KRW", 1000m);
+
+		var exception = Assert.Throws<ArgumentException>("request", () => PaymentValidation.ThrowIfUnusable(request, PaymentProvider.ApplePay, "request", new Version(16, 7, 2)));
+
+		Assert.Contains("iOS 16.7", exception.Message, StringComparison.Ordinal);
 	}
 
 	[Fact]

@@ -16,10 +16,11 @@ public interface IPaymentSheet
 	/// <remarks>
 	/// <para>
 	/// On Android, <see langword="true"/> when Google Play services, which show the payment sheet of Google Pay, are
-	/// installed, turned on and up to date. Always <see langword="false"/> on iOS, Mac Catalyst and Windows.
+	/// installed, turned on and up to date. On iOS, <see langword="true"/> when the device supports Apple Pay and
+	/// its restrictions allow payments. Always <see langword="false"/> on Mac Catalyst and Windows.
 	/// </para>
 	/// <para>
-	/// The value says nothing about the Google Account or the cards of the user.
+	/// The value says nothing about the account or the cards of the user.
 	/// <see cref="CanMakePaymentsAsync(PaymentMerchant, CancellationToken)"/> tells you whether the user has a card.
 	/// </para>
 	/// </remarks>
@@ -41,7 +42,8 @@ public interface IPaymentSheet
 	/// payment sheet the first choice at your checkout, not to decide whether you offer it.
 	/// </para>
 	/// <para>
-	/// On Android, Google Pay answers the question. You can call this method from any thread.
+	/// On Android, Google Pay answers the question. On iOS, Apple Pay answers it, and Apple's guidelines ask an app
+	/// that uses the answer to make Apple Pay its primary payment option. You can call this method from any thread.
 	/// </para>
 	/// </remarks>
 	/// <exception cref="ArgumentNullException"><paramref name="merchant"/> is <see langword="null"/>.</exception>
@@ -83,6 +85,12 @@ public interface IPaymentSheet
 	/// of the payment sheet, and the call ends as if the user had closed the sheet.
 	/// </para>
 	/// <para>
+	/// On iOS, the payment sheet of Apple Pay stays open while the callback runs and then shows whether the payment
+	/// succeeded. After a failed attempt the user can confirm again, which runs the callback again, or close the
+	/// sheet, which makes this method return <see langword="false"/>. If the callback throws, the plugin reports a
+	/// failed payment to the sheet and closes it.
+	/// </para>
+	/// <para>
 	/// You can call this method from any thread. Only one payment sheet can be open at a time. Canceling
 	/// <paramref name="cancellationToken"/> closes the payment sheet and ends the call. While the callback runs, the
 	/// call waits for it, and a callback that returns <see langword="true"/> still makes this method return
@@ -94,14 +102,16 @@ public interface IPaymentSheet
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// The merchant of <paramref name="request"/> has no settings for the provider of the current platform, or that
-	/// provider knows none of its payment networks. On Android, also when the total or a line item has more than two
-	/// decimals, which Google Pay doesn't take.
+	/// provider knows none of its payment networks. On iOS, a payment network that Apple Pay added in a later
+	/// version of iOS than the device has counts as unknown. On Android, also when the total or a line item has more
+	/// than two decimals, which Google Pay doesn't take.
 	/// </exception>
 	/// <exception cref="FeatureNotSupportedException">
 	/// The device can't show a payment sheet. <see cref="IsSupported"/> is <see langword="false"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// Another payment sheet is still open, or the app has no activity to show the payment sheet in.
+	/// Another payment sheet is still open or still closing, or, on Android, the app has no activity to show the
+	/// payment sheet in.
 	/// </exception>
 	/// <exception cref="PaymentSheetException">
 	/// The provider couldn't show its payment sheet or complete the payment in it.
