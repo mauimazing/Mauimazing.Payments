@@ -51,7 +51,7 @@
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="16" MaximumWidthRequest="720">
 
-            <Label Text="This app shows what Mauimazing.Payments detects on your device." />
+            <Label Text="This app shows the payment sheet of Mauimazing.Payments and what the plugin detects on your device." />
 
             <Border Style="{StaticResource Card}">
                 <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="4">
@@ -86,6 +86,80 @@
 
             <Border Style="{StaticResource Card}">
                 <VerticalStackLayout Spacing="16">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Request a payment" Style="{StaticResource CardTitle}" />
+                        <Label Text="Shows the payment sheet in Google's test environment, where no card is charged. It calls paymentSheet.RequestPaymentAsync(request, processPayment)." Style="{StaticResource Caption}" />
+                    </VerticalStackLayout>
+
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="10">
+                        <Label Text="Merchant" Style="{StaticResource RowName}" />
+                        <Label Grid.Column="1" Text="{Binding MerchantName}" Style="{StaticResource RowValue}" />
+
+                        <Label Grid.Row="1" Text="Payment processor" Style="{StaticResource RowName}" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding PaymentProcessor}" Style="{StaticResource RowValue}" />
+
+                        <Label Grid.Row="2" Text="Line items" Style="{StaticResource RowName}" />
+                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding Items}" Style="{StaticResource RowValue}" />
+
+                        <Label Grid.Row="3" Text="Total" Style="{StaticResource RowName}" />
+                        <Label Grid.Row="3" Grid.Column="1" Text="{Binding Total}" Style="{StaticResource RowValue}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="The charge succeeds" />
+                            <Label Text="What the callback returns after it has received the payment token" Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1"
+                                IsToggled="{Binding ChargeSucceeds}"
+                                VerticalOptions="Center"
+                                SemanticProperties.Description="The charge succeeds" />
+                    </Grid>
+
+                    <Button Text="{Binding PayButtonText}" Command="{Binding PayCommand}" />
+
+                    <Grid ColumnDefinitions="Auto,*">
+                        <ActivityIndicator IsRunning="{Binding IsPaying}"
+                                           IsVisible="{Binding IsPaying}"
+                                           WidthRequest="20"
+                                           HeightRequest="20"
+                                           Margin="0,0,12,0" />
+                        <Label Grid.Column="1" Text="{Binding PaymentStatus}" VerticalOptions="Center" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="RequestPaymentAsync" Style="{StaticResource Code}" />
+                            <Label Text="What the last call returned or threw" Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1" Text="{Binding Result}" Style="{StaticResource CodeResult}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="Auto,*"
+                          RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+                          ColumnSpacing="16"
+                          RowSpacing="10"
+                          IsVisible="{Binding HasToken}">
+                        <Label Text="Provider" Style="{StaticResource RowName}" />
+                        <Label Grid.Column="1" Text="{Binding TokenProvider}" Style="{StaticResource RowValue}" />
+
+                        <Label Grid.Row="1" Text="Payment token" Style="{StaticResource RowName}" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding TokenData}" Style="{StaticResource RowValue}" LineBreakMode="MiddleTruncation" />
+
+                        <Label Grid.Row="2" Text="Payment network" Style="{StaticResource RowName}" />
+                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding TokenNetwork}" Style="{StaticResource RowValue}" />
+
+                        <Label Grid.Row="3" Text="Description" Style="{StaticResource RowName}" />
+                        <Label Grid.Row="3" Grid.Column="1" Text="{Binding TokenDescription}" Style="{StaticResource RowValue}" />
+
+                        <Label Grid.Row="4" Text="Transaction ID" Style="{StaticResource RowName}" />
+                        <Label Grid.Row="4" Grid.Column="1" Text="{Binding TokenTransactionId}" Style="{StaticResource RowValue}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="16">
                     <Label Text="API" Style="{StaticResource CardTitle}" />
 
                     <VerticalStackLayout Spacing="2">
@@ -99,6 +173,14 @@
                             <Label Text="IPaymentSheet injected into MainViewModel" Style="{StaticResource Caption}" />
                         </VerticalStackLayout>
                         <Label Grid.Column="1" Text="{Binding InjectedResult}" Style="{StaticResource CodeResult}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="paymentSheet.CanMakePaymentsAsync(merchant)" Style="{StaticResource Code}" />
+                            <Label Text="The user already has a card in one of the merchant's payment networks" Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="1" Text="{Binding CanMakePaymentsResult}" Style="{StaticResource CodeResult}" />
                     </Grid>
 
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">

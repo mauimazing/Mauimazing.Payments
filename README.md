@@ -4,17 +4,23 @@
 [![CI](https://github.com/mauimazing/Mauimazing.Payments/actions/workflows/ci.yml/badge.svg)](https://github.com/mauimazing/Mauimazing.Payments/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/mauimazing/Mauimazing.Payments/blob/main/LICENSE)
 
-Apple Pay and Google Pay for .NET MAUI. `IPaymentSheet` is one API for the payment sheet, the system UI in which the user confirms a payment.
+Google Pay for .NET MAUI. `IPaymentSheet` shows the payment sheet, the system UI in which the user confirms a payment, and hands your app the payment token for your payment processor.
 Learn more at [mauimazing.com/docs/plugins/payments](https://mauimazing.com/docs/plugins/payments).
 
 [![Plugins for .NET MAUI. One API for Android, iOS, Mac Catalyst and Windows. Get started.](https://raw.githubusercontent.com/mauimazing/Mauimazing.Payments/main/assets/readme-banner-lagoon.svg)](https://mauimazing.com/)
 
 ## Features
 
+- **Google Pay on Android.** `RequestPaymentAsync` shows the payment sheet of Google Pay for a total in your currency, and returns the payment token for your payment processor.
+- **The outcome through a callback.** Your callback receives the payment token, charges the card through your server and returns whether the charge worked.
+- **A merchant you describe once.** A `PaymentMerchant` holds the name, the country, the payment networks and the Google Pay settings, and every call takes it.
+- **Card check.** `CanMakePaymentsAsync` tells you whether the user already has a card in one of your payment networks.
+- **A test environment without an account.** Google's test environment needs no registration, so the payment sheet works on the first day.
+- **No code in your activity.** The package brings its own activity and manifest entries, so the Android project of your app needs no changes.
 - **One API for every platform.** Shared code uses `IPaymentSheet` and needs no `#if` blocks.
 - **Support detection.** `IsSupported` tells you whether the device can show a payment sheet.
 - **Dependency injection or static access.** Register with `UseMauimazingPayments()` and inject `IPaymentSheet`, or use `PaymentSheet.Default`.
-- **No third-party dependencies.** The package depends only on .NET MAUI and is MIT licensed.
+- **No payment processor dependency.** The package depends only on .NET MAUI and, on Android, on Microsoft's binding for the Google Pay API of Google Play services. It is MIT licensed.
 - **Native AOT and trimming compatible.** The AOT and trimming analyzers run on every build.
 - **Nullable annotations and XML documentation** for every public API.
 - **Source Link and symbol packages**, so you can step into the library source while debugging.
@@ -25,15 +31,17 @@ Learn more at [mauimazing.com/docs/plugins/payments](https://mauimazing.com/docs
 | ------ | --------- | ---------------------- | ------------ | ------------ | -------------------- |
 | 0.x    | 10        | 5.0 (API 21) and later | 15 and later | 15 and later | 10.0.17763 and later |
 
-The package builds on all four platforms, and `IPaymentSheet.IsSupported` is `false` on each of them.
+The payment sheet works on Android with Google Play services. On iOS, Mac Catalyst and Windows the package builds, and `IPaymentSheet.IsSupported` is `false`.
 
 ## Demo
 
-The [`samples`](https://github.com/mauimazing/Mauimazing.Payments/tree/main/samples) folder has a .NET MAUI app for Android, iOS, Mac Catalyst and Windows that shows what the plugin detects on your device. The [sample README](https://github.com/mauimazing/Mauimazing.Payments/blob/main/samples/README.md) explains how to run it on each platform.
+The [`samples`](https://github.com/mauimazing/Mauimazing.Payments/tree/main/samples) folder has a .NET MAUI app for Android, iOS, Mac Catalyst and Windows that shows the payment sheet of Google Pay in Google's test environment and what the plugin detects on your device. The [sample README](https://github.com/mauimazing/Mauimazing.Payments/blob/main/samples/README.md) explains how to run it on each platform.
 
 ## Guides
 
 - [Installation](https://mauimazing.com/docs/plugins/payments/installation), the package and the registration
+- [Describe the merchant](https://mauimazing.com/docs/plugins/payments/describe-the-merchant), the payment networks, the Google Pay settings and what the package adds to an Android app
+- [Request a payment](https://mauimazing.com/docs/plugins/payments/request-a-payment), the callback, the payment token and the result
 
 ## Installation
 
@@ -51,17 +59,66 @@ builder
     .UseMauimazingPayments();
 ```
 
+The Android manifest and the main activity of your app need no changes.
+
 ## Usage
 
-### Check for support
+### Describe the merchant
 
-Inject `IPaymentSheet` and read `IsSupported` before you offer Apple Pay or Google Pay:
+Build one `PaymentMerchant` for your app. Google's test environment and the payment processor `example` need no account:
 
 ```csharp
-public class CheckoutViewModel(IPaymentSheet paymentSheet)
+public static class Shop
+{
+    public static PaymentMerchant Merchant { get; } = new("Example Shop", "DE", [PaymentNetwork.Visa, PaymentNetwork.Mastercard])
+    {
+        GooglePay = new GooglePaySettings(GooglePayEnvironment.Test, "example")
+        {
+            GatewayMerchantId = "exampleGatewayMerchantId",
+        },
+    };
+}
+```
+
+### Request a payment
+
+Inject `IPaymentSheet` and pass a callback that charges the card. It returns `true` when the charge worked, and `RequestPaymentAsync` returns the same value:
+
+```csharp
+public class CheckoutViewModel(IPaymentSheet paymentSheet, IMyServer server)
 {
     public bool OfferPaymentSheet => paymentSheet.IsSupported;
+
+    public async Task<bool> PayAsync()
+    {
+        var request = new PaymentRequest(Shop.Merchant, "EUR", 24.99m)
+        {
+            Items = [new PaymentItem("T-shirt", 19.99m), new PaymentItem("Shipping", 5.00m)],
+        };
+
+        try
+        {
+            return await paymentSheet.RequestPaymentAsync(
+                request,
+                (token, cancellationToken) => server.ChargeAsync(token.Data, cancellationToken));
+        }
+        catch (OperationCanceledException)
+        {
+            // The user closed the payment sheet without confirming.
+            return false;
+        }
+    }
 }
+```
+
+`IMyServer` stands for your own server client, which hands the payment token to your payment processor.
+
+### Check for a card
+
+`CanMakePaymentsAsync` tells you whether the user already has a card in one of the merchant's payment networks, so you can make Google Pay the first choice:
+
+```csharp
+bool hasCard = await paymentSheet.CanMakePaymentsAsync(Shop.Merchant);
 ```
 
 ### Use it without dependency injection
@@ -69,12 +126,12 @@ public class CheckoutViewModel(IPaymentSheet paymentSheet)
 `PaymentSheet.Default` is the same instance that dependency injection resolves:
 
 ```csharp
-var isSupported = PaymentSheet.Default.IsSupported;
+bool isSupported = PaymentSheet.Default.IsSupported;
 ```
 
 ## Documentation
 
-See [mauimazing.com/docs/plugins/payments](https://mauimazing.com/docs/plugins/payments) for the members and types, and for the value of `IsSupported` on each platform.
+See [mauimazing.com/docs/plugins/payments](https://mauimazing.com/docs/plugins/payments) for every member and type, the errors, the Google Pay settings and the way from the test environment to production.
 
 ## Development
 
