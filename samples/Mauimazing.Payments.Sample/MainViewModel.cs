@@ -31,8 +31,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
 	private bool _hasCheckedForCard;
 
-	private int _attempts;
-
 	private string _canMakePaymentsResult = "…";
 
 	private string _paymentStatus;
@@ -237,7 +235,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
 	private async Task PayAsync()
 	{
 		IsPaying = true;
-		_attempts = 0;
 		SetToken(null);
 		Result = string.Empty;
 		PaymentStatus = "Waiting for the payment sheet…";
@@ -275,9 +272,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 	private async Task<bool> ChargeAsync(PaymentToken token, CancellationToken cancellationToken)
 	{
 		SetToken(token);
-		PaymentStatus = ++_attempts == 1
-			? "The callback has the payment token. A server would charge the card now…"
-			: $"The callback has the payment token of attempt {_attempts}. A server would charge the card now…";
+		PaymentStatus = "The callback has the payment token. A server would charge the card now…";
 
 		await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
 

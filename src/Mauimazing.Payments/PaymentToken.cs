@@ -55,7 +55,7 @@ public sealed class PaymentToken
 	/// <remarks>
 	/// For Google Pay, this is the token string that Google encrypted for the payment processor in
 	/// <see cref="GooglePaySettings.Gateway"/>. For Apple Pay, it is the JSON text of Apple's <c>paymentData</c>,
-	/// which is empty when Apple sent none.
+	/// which is empty in the iOS Simulator.
 	/// </remarks>
 	public string Data { get; }
 

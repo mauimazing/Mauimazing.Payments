@@ -86,9 +86,8 @@ public interface IPaymentSheet
 	/// </para>
 	/// <para>
 	/// On iOS, the payment sheet of Apple Pay stays open while the callback runs and then shows whether the payment
-	/// succeeded. After a failed attempt the user can confirm again, which runs the callback again, or close the
-	/// sheet, which makes this method return <see langword="false"/>. If the callback throws, the plugin reports a
-	/// failed payment to the sheet and closes it.
+	/// succeeded. After a failed payment the sheet closes, and this method returns <see langword="false"/>. If the
+	/// callback throws, the plugin reports a failed payment to the sheet and closes it.
 	/// </para>
 	/// <para>
 	/// You can call this method from any thread. Only one payment sheet can be open at a time. Canceling
