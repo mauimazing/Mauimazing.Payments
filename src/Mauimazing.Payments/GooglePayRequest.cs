@@ -13,7 +13,7 @@ internal static class GooglePayRequest
 	{
 		var settings = RequireSettings(merchant);
 
-		return Write(writer =>
+		return WriteRequest(writer =>
 		{
 			writer.WriteStartArray("allowedPaymentMethods");
 			writer.WriteStartObject();
@@ -30,7 +30,7 @@ internal static class GooglePayRequest
 		var merchant = request.Merchant;
 		var settings = RequireSettings(merchant);
 
-		return Write(writer =>
+		return WriteRequest(writer =>
 		{
 			writer.WriteStartObject("merchantInfo");
 			writer.WriteString("merchantName", merchant.Name);
@@ -47,11 +47,22 @@ internal static class GooglePayRequest
 		});
 	}
 
-	private static string Write(Action<Utf8JsonWriter> writeMembers)
+	public static string CreateButtonJson(PaymentMerchant merchant)
 	{
-		var buffer = new ArrayBufferWriter<byte>();
+		var settings = RequireSettings(merchant);
 
-		using (var writer = new Utf8JsonWriter(buffer))
+		return Write(writer =>
+		{
+			writer.WriteStartArray();
+			writer.WriteStartObject();
+			WriteCard(writer, merchant, settings);
+			writer.WriteEndObject();
+			writer.WriteEndArray();
+		});
+	}
+
+	private static string WriteRequest(Action<Utf8JsonWriter> writeMembers) =>
+		Write(writer =>
 		{
 			writer.WriteStartObject();
 			writer.WriteNumber("apiVersion", 2);
@@ -60,6 +71,15 @@ internal static class GooglePayRequest
 			writeMembers(writer);
 
 			writer.WriteEndObject();
+		});
+
+	private static string Write(Action<Utf8JsonWriter> write)
+	{
+		var buffer = new ArrayBufferWriter<byte>();
+
+		using (var writer = new Utf8JsonWriter(buffer))
+		{
+			write(writer);
 		}
 
 		return Encoding.UTF8.GetString(buffer.WrittenSpan);

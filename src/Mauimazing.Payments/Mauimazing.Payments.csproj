@@ -19,8 +19,8 @@
 		<!-- Managed by release-please. Do not edit by hand. -->
 		<VersionPrefix>0.0.0</VersionPrefix> <!-- x-release-please-version -->
 		<Title>Mauimazing.Payments</Title>
-		<Description>Google Pay for .NET MAUI: the payment sheet of Google Pay on Android, which returns the payment token for your payment processor. IPaymentSheet API with dependency injection support.</Description>
-		<PackageTags>maui;dotnet-maui;payments;google-pay;payment-sheet;google-play-services;ios;android;windows;maccatalyst;mauimazing</PackageTags>
+		<Description>Google Pay for .NET MAUI: Google's own pay button as a view, and the payment sheet of Google Pay on Android, which returns the payment token for your payment processor. IPaymentSheet API with dependency injection support.</Description>
+		<PackageTags>maui;dotnet-maui;payments;google-pay;payment-sheet;pay-button;google-play-services;ios;android;windows;maccatalyst;mauimazing</PackageTags>
 	</PropertyGroup>
 
 	<ItemGroup>

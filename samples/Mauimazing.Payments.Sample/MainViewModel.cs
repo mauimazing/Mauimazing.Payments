@@ -18,6 +18,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
 	private readonly IPaymentSheet _paymentSheet;
 
+	private PayButtonLabel _label = PayButtonLabel.Buy;
+
+	private PayButtonAppearance _appearance = PayButtonAppearance.Automatic;
+
+	private int _cornerRadius = -1;
+
 	private bool _chargeSucceeds = true;
 
 	private bool _isPaying;
@@ -58,10 +64,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
 		PaymentProcessor = $"{_merchant.GooglePay?.Gateway} in Google's test environment";
 		Items = string.Join(", ", _request.Items.Select(item => $"{item.Label} {FormatAmount(item.Amount)}"));
 		Total = $"{FormatAmount(_request.Total)} {_request.CurrencyCode}";
-		PayButtonText = $"Pay {Total}";
 
 		_paymentStatus = IsSupported
-			? "Tap the button to show the payment sheet of Google Pay."
+			? "Tap the pay button to show the payment sheet of Google Pay."
 			: "This device can't show a payment sheet.";
 
 		PayCommand = new Command(async () => await PayAsync(), () => IsSupported && !IsPaying);
@@ -87,7 +92,31 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
 	public string Total { get; }
 
-	public string PayButtonText { get; }
+	public PaymentMerchant Merchant { get; } = _merchant;
+
+	public IReadOnlyList<PayButtonLabel> Labels { get; } = Enum.GetValues<PayButtonLabel>();
+
+	public IReadOnlyList<PayButtonAppearance> Appearances { get; } = Enum.GetValues<PayButtonAppearance>();
+
+	public IReadOnlyList<int> CornerRadii { get; } = [-1, 0, 4, 8, 16, 24];
+
+	public PayButtonLabel Label
+	{
+		get => _label;
+		set => SetProperty(ref _label, value);
+	}
+
+	public PayButtonAppearance Appearance
+	{
+		get => _appearance;
+		set => SetProperty(ref _appearance, value);
+	}
+
+	public int CornerRadius
+	{
+		get => _cornerRadius;
+		set => SetProperty(ref _cornerRadius, value);
+	}
 
 	public bool ChargeSucceeds
 	{

@@ -13,4 +13,15 @@ public sealed class MauiAppBuilderExtensionsTests
 
 		Assert.Same(builder, builder.UseMauimazingPayments());
 	}
+
+	[Fact]
+	public void UseMauimazingPayments_RegistersAHandlerForThePayButton()
+	{
+		var builder = MauiApp.CreateBuilder(useDefaults: false).UseMauimazingPayments();
+		using var services = builder.Services.BuildServiceProvider();
+
+		var handlers = services.GetService<IMauiHandlersFactory>();
+
+		Assert.NotNull(handlers?.GetHandler(typeof(PayButton)));
+	}
 }

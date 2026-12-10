@@ -4,7 +4,7 @@
 [![CI](https://github.com/mauimazing/Mauimazing.Payments/actions/workflows/ci.yml/badge.svg)](https://github.com/mauimazing/Mauimazing.Payments/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/mauimazing/Mauimazing.Payments/blob/main/LICENSE)
 
-Google Pay for .NET MAUI. `IPaymentSheet` shows the payment sheet, the system UI in which the user confirms a payment, and hands your app the payment token for your payment processor.
+Google Pay for .NET MAUI. `IPaymentSheet` shows the payment sheet, the system UI in which the user confirms a payment, and hands your app the payment token for your payment processor. The `PayButton` view draws Google's own pay button on your page.
 Learn more at [mauimazing.com/docs/plugins/payments](https://mauimazing.com/docs/plugins/payments).
 
 [![Plugins for .NET MAUI. One API for Android, iOS, Mac Catalyst and Windows. Get started.](https://raw.githubusercontent.com/mauimazing/Mauimazing.Payments/main/assets/readme-banner-lagoon.svg)](https://mauimazing.com/)
@@ -12,6 +12,7 @@ Learn more at [mauimazing.com/docs/plugins/payments](https://mauimazing.com/docs
 ## Features
 
 - **Google Pay on Android.** `RequestPaymentAsync` shows the payment sheet of Google Pay for a total in your currency, and returns the payment token for your payment processor.
+- **The pay button of Google Pay.** The `PayButton` view draws Google's own button on a XAML page, with the wording, the appearance and the corner radius you choose.
 - **The outcome through a callback.** Your callback receives the payment token, charges the card through your server and returns whether the charge worked.
 - **A merchant you describe once.** A `PaymentMerchant` holds the name, the country, the payment networks and the Google Pay settings, and every call takes it.
 - **Card check.** `CanMakePaymentsAsync` tells you whether the user already has a card in one of your payment networks.
@@ -31,16 +32,17 @@ Learn more at [mauimazing.com/docs/plugins/payments](https://mauimazing.com/docs
 | ------ | --------- | ---------------------- | ------------ | ------------ | -------------------- |
 | 0.x    | 10        | 5.0 (API 21) and later | 15 and later | 15 and later | 10.0.17763 and later |
 
-The payment sheet works on Android with Google Play services. On iOS, Mac Catalyst and Windows the package builds, and `IPaymentSheet.IsSupported` is `false`.
+The pay button and the payment sheet work on Android with Google Play services. On iOS, Mac Catalyst and Windows the package builds, `PayButton` is an empty view, and `IPaymentSheet.IsSupported` is `false`.
 
 ## Demo
 
-The [`samples`](https://github.com/mauimazing/Mauimazing.Payments/tree/main/samples) folder has a .NET MAUI app for Android, iOS, Mac Catalyst and Windows that shows the payment sheet of Google Pay in Google's test environment and what the plugin detects on your device. The [sample README](https://github.com/mauimazing/Mauimazing.Payments/blob/main/samples/README.md) explains how to run it on each platform.
+The [`samples`](https://github.com/mauimazing/Mauimazing.Payments/tree/main/samples) folder has a .NET MAUI app for Android, iOS, Mac Catalyst and Windows that shows the pay button and the payment sheet of Google Pay in Google's test environment and what the plugin detects on your device. The [sample README](https://github.com/mauimazing/Mauimazing.Payments/blob/main/samples/README.md) explains how to run it on each platform.
 
 ## Guides
 
 - [Installation](https://mauimazing.com/docs/plugins/payments/installation), the package and the registration
 - [Describe the merchant](https://mauimazing.com/docs/plugins/payments/describe-the-merchant), the payment networks, the Google Pay settings and what the package adds to an Android app
+- [Show the pay button](https://mauimazing.com/docs/plugins/payments/show-the-pay-button), the `PayButton` view, its wording and its appearance
 - [Request a payment](https://mauimazing.com/docs/plugins/payments/request-a-payment), the callback, the payment token and the result
 
 ## Installation
@@ -59,7 +61,7 @@ builder
     .UseMauimazingPayments();
 ```
 
-The Android manifest and the main activity of your app need no changes.
+The Android manifest and the main activity of your app need no changes. A page with a `PayButton` needs the call too, because it registers the handler of the view.
 
 ## Usage
 
@@ -79,6 +81,20 @@ public static class Shop
     };
 }
 ```
+
+### Show the pay button
+
+Place a `PayButton` on a XAML page. It draws Google's own pay button and runs your command on a tap. It doesn't start the payment and doesn't hide itself, so bind `IsVisible` to `IsSupported`:
+
+```xml
+<payments:PayButton xmlns:payments="clr-namespace:Mauimazing.Payments;assembly=Mauimazing.Payments"
+                    Merchant="{x:Static local:Shop.Merchant}"
+                    Label="Buy"
+                    Command="{Binding PayCommand}"
+                    IsVisible="{Binding OfferPaymentSheet}" />
+```
+
+`PayCommand` stands for a command of your view model that calls `PayAsync` of the next section. `Label`, `Appearance` and `CornerRadius` set the wording, the dark or light look and the corners of the button.
 
 ### Request a payment
 
@@ -131,7 +147,7 @@ bool isSupported = PaymentSheet.Default.IsSupported;
 
 ## Documentation
 
-See [mauimazing.com/docs/plugins/payments](https://mauimazing.com/docs/plugins/payments) for every member and type, the errors, the Google Pay settings and the way from the test environment to production.
+See [mauimazing.com/docs/plugins/payments](https://mauimazing.com/docs/plugins/payments) for every member and type, the errors, the pay button, the Google Pay settings and the way from the test environment to production.
 
 ## Development
 

@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:Mauimazing.Payments.Sample"
+             xmlns:payments="clr-namespace:Mauimazing.Payments;assembly=Mauimazing.Payments"
              x:Class="Mauimazing.Payments.Sample.MainPage"
              x:DataType="local:MainViewModel"
              Title="Mauimazing.Payments">
@@ -51,7 +52,7 @@
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="16" MaximumWidthRequest="720">
 
-            <Label Text="This app shows the payment sheet of Mauimazing.Payments and what the plugin detects on your device." />
+            <Label Text="This app shows the pay button and the payment sheet of Mauimazing.Payments and what the plugin detects on your device." />
 
             <Border Style="{StaticResource Card}">
                 <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="4">
@@ -88,7 +89,7 @@
                 <VerticalStackLayout Spacing="16">
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Request a payment" Style="{StaticResource CardTitle}" />
-                        <Label Text="Shows the payment sheet in Google's test environment, where no card is charged. It calls paymentSheet.RequestPaymentAsync(request, processPayment)." Style="{StaticResource Caption}" />
+                        <Label Text="The pay button shows the payment sheet in Google's test environment, where no card is charged. A tap calls paymentSheet.RequestPaymentAsync(request, processPayment)." Style="{StaticResource Caption}" />
                     </VerticalStackLayout>
 
                     <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="10">
@@ -116,7 +117,53 @@
                                 SemanticProperties.Description="The charge succeeds" />
                     </Grid>
 
-                    <Button Text="{Binding PayButtonText}" Command="{Binding PayCommand}" />
+                    <Grid ColumnDefinitions="*,Auto"
+                          RowDefinitions="Auto,Auto,Auto"
+                          ColumnSpacing="12"
+                          RowSpacing="10"
+                          IsVisible="{Binding IsSupported}">
+                        <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                            <Label Text="Wording" />
+                            <Label Text="PayButton.Label" Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Picker Grid.Column="1"
+                                Title="Wording"
+                                ItemsSource="{Binding Labels}"
+                                SelectedItem="{Binding Label}"
+                                MinimumWidthRequest="140"
+                                VerticalOptions="Center" />
+
+                        <VerticalStackLayout Grid.Row="1" Spacing="2" VerticalOptions="Center">
+                            <Label Text="Appearance" />
+                            <Label Text="PayButton.Appearance" Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Picker Grid.Row="1"
+                                Grid.Column="1"
+                                Title="Appearance"
+                                ItemsSource="{Binding Appearances}"
+                                SelectedItem="{Binding Appearance}"
+                                MinimumWidthRequest="140"
+                                VerticalOptions="Center" />
+
+                        <VerticalStackLayout Grid.Row="2" Spacing="2" VerticalOptions="Center">
+                            <Label Text="Corner radius" />
+                            <Label Text="PayButton.CornerRadius, where -1 keeps the radius of Google" Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Picker Grid.Row="2"
+                                Grid.Column="1"
+                                Title="Corner radius"
+                                ItemsSource="{Binding CornerRadii}"
+                                SelectedItem="{Binding CornerRadius}"
+                                MinimumWidthRequest="140"
+                                VerticalOptions="Center" />
+                    </Grid>
+
+                    <payments:PayButton Merchant="{Binding Merchant}"
+                                        Label="{Binding Label}"
+                                        Appearance="{Binding Appearance}"
+                                        CornerRadius="{Binding CornerRadius}"
+                                        Command="{Binding PayCommand}"
+                                        IsVisible="{Binding IsSupported}" />
 
                     <Grid ColumnDefinitions="Auto,*">
                         <ActivityIndicator IsRunning="{Binding IsPaying}"

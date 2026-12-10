@@ -31,6 +31,22 @@ public sealed class GooglePayRequestTests
 			GooglePayRequest.CreateReadinessJson(_merchant));
 
 	[Fact]
+	public void CreateButtonJson_Merchant_IsAListWithTheCardMethodInTheNetworksThatGoogleKnows() =>
+		JsonAssert.Equal(
+			"""
+			[
+			  {
+			    "type": "CARD",
+			    "parameters": {
+			      "allowedAuthMethods": ["PAN_ONLY", "CRYPTOGRAM_3DS"],
+			      "allowedCardNetworks": ["VISA", "MASTERCARD"]
+			    }
+			  }
+			]
+			""",
+			GooglePayRequest.CreateButtonJson(_merchant));
+
+	[Fact]
 	public void CreatePaymentJson_RequestWithoutItems_HasMerchantCardTokenizationAndFinalTotal() =>
 		JsonAssert.Equal(
 			"""

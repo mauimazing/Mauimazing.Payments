@@ -1,19 +1,21 @@
 # Mauimazing.Payments sample app
 
-A small .NET MAUI app for Android, iOS, Mac Catalyst and Windows that shows the payment sheet of Mauimazing.Payments and what the plugin detects on your device. Use it to try the plugin before you add it to your own app, or to test changes to the library. It references the library source, so every change under `src/` shows up the next time you run it.
+A small .NET MAUI app for Android, iOS, Mac Catalyst and Windows that shows the pay button and the payment sheet of Mauimazing.Payments and what the plugin detects on your device. Use it to try the plugin before you add it to your own app, or to test changes to the library. It references the library source, so every change under `src/` shows up the next time you run it.
 
 ## What it shows
 
 - **Payment sheet support:** whether the device can show a payment sheet (`IPaymentSheet.IsSupported`). The value is `true` on an Android device with Google Play services.
-- **Request a payment:** a button that shows the payment sheet of Google Pay for a merchant in Google's test environment, with a total and two line items (`IPaymentSheet.RequestPaymentAsync`). A switch sets whether the callback reports that the charge worked. The page then shows the payment token that the callback received and what the call returned or threw.
+- **Pay button:** Google's own pay button (`PayButton`), with a picker each for its wording, its appearance and its corner radius. It is visible where `IsSupported` is `true`.
+- **Request a payment:** a tap on the pay button shows the payment sheet of Google Pay for a merchant in Google's test environment, with a total and two line items (`IPaymentSheet.RequestPaymentAsync`). A switch sets whether the callback reports that the charge worked. The page then shows the payment token that the callback received and what the call returned or threw.
 - **API:** the calls the app makes and what they return on this device: the injected `IPaymentSheet`, whether the user already has a card (`CanMakePaymentsAsync`), the static `PaymentSheet.Default`, and a check that both return the same instance.
 - **Device:** platform, OS version, model, idiom and whether it runs on a physical device or an emulator/simulator.
 
-The interesting code is in two files:
+The interesting code is in three files:
 
 | File | What it does |
 | ---- | ------------ |
 | [`MauiProgram.cs`](Mauimazing.Payments.Sample/MauiProgram.cs) | Registers the plugin with `UseMauimazingPayments()` |
+| [`MainPage.xaml`](Mauimazing.Payments.Sample/MainPage.xaml) | Places the `PayButton` and binds its merchant, its look, its command and its visibility |
 | [`MainViewModel.cs`](Mauimazing.Payments.Sample/MainViewModel.cs) | Gets `IPaymentSheet` injected, describes the merchant, requests the payment and handles the payment token in a callback |
 
 ## Requirements
