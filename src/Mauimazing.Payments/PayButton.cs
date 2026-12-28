@@ -7,8 +7,15 @@ namespace Mauimazing.Payments;
 /// </summary>
 /// <remarks>
 /// <para>
-/// On Android the view shows the pay button of Google Pay, which Google draws in the language of the device. On iOS,
-/// Mac Catalyst and Windows the view is empty, so a page with the button loads on every platform.
+/// The view shows the pay button of Google Pay on Android and of Apple Pay on iOS. The provider draws it in the
+/// language of the device. On Mac Catalyst and Windows the view is empty, so a page with the button loads on every
+/// platform.
+/// </para>
+/// <para>
+/// Apple asks for a button that is at least 30 units high, and at least 100 units wide for
+/// <see cref="PayButtonLabel.Plain"/> and 140 units wide for every other wording. The view asks its layout for that
+/// size on iOS, and for more width when it is higher, because the wording grows with the height. Set
+/// <see cref="VisualElement.MinimumHeightRequest"/> to make the button as high as the other buttons of the page.
 /// </para>
 /// <para>
 /// The view doesn't open the payment sheet and doesn't hide itself. Handle <see cref="Clicked"/> or set
@@ -75,7 +82,7 @@ public class PayButton : View
 	/// <remarks>
 	/// Google draws its pay button for the payment networks and the card sources of the merchant. On Android the view
 	/// stays empty while the merchant is <see langword="null"/>, has no <see cref="PaymentMerchant.GooglePay"/>
-	/// settings, or has no payment network that Google Pay knows.
+	/// settings, or has no payment network that Google Pay knows. Apple's pay button doesn't depend on the merchant.
 	/// </remarks>
 	public PaymentMerchant? Merchant
 	{
@@ -114,7 +121,7 @@ public class PayButton : View
 	/// </summary>
 	/// <remarks>
 	/// A negative value keeps the radius that the provider gives its button. For Google Pay that is 100, which rounds
-	/// the short sides of the button completely.
+	/// the short sides of the button completely. For Apple Pay it is 4.
 	/// </remarks>
 	public int CornerRadius
 	{

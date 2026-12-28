@@ -5,8 +5,8 @@ A small .NET MAUI app for Android, iOS, Mac Catalyst and Windows that shows the 
 ## What it shows
 
 - **Payment sheet support:** whether the device can show a payment sheet (`IPaymentSheet.IsSupported`). The value is `true` on an Android device with Google Play services and on an iOS device that supports Apple Pay.
-- **Pay button:** Google's own pay button (`PayButton`) on Android, with a picker each for its wording, its appearance and its corner radius. On iOS the view is empty, and a plain button starts the payment.
-- **Request a payment:** a tap on the button shows the payment sheet with a total and two line items (`IPaymentSheet.RequestPaymentAsync`): Google Pay for a merchant in Google's test environment on Android, Apple Pay on iOS. A switch sets whether the callback reports that the charge worked. The page then shows the payment token that the callback received and what the call returned or threw. On iOS the payment sheet shows a declined charge and then closes. The iOS Simulator pays with a simulated card and returns a payment token without data.
+- **Pay button:** the provider's own pay button (`PayButton`), which is Google's on Android and Apple's on iOS, with a picker each for its wording, its appearance and its corner radius.
+- **Request a payment:** a tap on the pay button shows the payment sheet with a total and two line items (`IPaymentSheet.RequestPaymentAsync`): Google Pay for a merchant in Google's test environment on Android, Apple Pay on iOS. A switch sets whether the callback reports that the charge worked. The page then shows the payment token that the callback received and what the call returned or threw. On iOS the payment sheet shows a declined charge and then closes. The iOS Simulator pays with a simulated card and returns a payment token without data.
 - **API:** the calls the app makes and what they return on this device: the injected `IPaymentSheet`, whether the user already has a card (`CanMakePaymentsAsync`), the static `PaymentSheet.Default`, and a check that both return the same instance.
 - **Device:** platform, OS version, model, idiom and whether it runs on a physical device or an emulator/simulator.
 

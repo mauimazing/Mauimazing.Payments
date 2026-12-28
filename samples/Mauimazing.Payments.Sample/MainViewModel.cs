@@ -49,8 +49,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
 		var isApplePay = device.Platform == DevicePlatform.iOS;
 
 		IsSupported = paymentSheet.IsSupported;
-		HasPayButton = IsSupported && device.Platform == DevicePlatform.Android;
-		HasPlainButton = IsSupported && isApplePay;
 		StatusGlyph = IsSupported ? "✓" : "✕";
 		StatusTitle = IsSupported ? "The payment sheet is supported" : "The payment sheet isn't supported";
 		StatusDetail = GetStatusDetail(IsSupported, device.Platform);
@@ -70,7 +68,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 			? _merchant.ApplePay?.MerchantIdentifier ?? "None"
 			: $"{_merchant.GooglePay?.Gateway} in Google's test environment";
 		RequestCaption = isApplePay
-			? "The button shows the payment sheet of Apple Pay. The iOS Simulator charges no card. A tap calls paymentSheet.RequestPaymentAsync(request, processPayment)."
+			? "The pay button shows the payment sheet of Apple Pay. The iOS Simulator charges no card. A tap calls paymentSheet.RequestPaymentAsync(request, processPayment)."
 			: "The pay button shows the payment sheet in Google's test environment, where no card is charged. A tap calls paymentSheet.RequestPaymentAsync(request, processPayment).";
 		Items = string.Join(", ", _request.Items.Select(item => $"{item.Label} {FormatAmount(item.Amount)}"));
 		Total = $"{FormatAmount(_request.Total)} {_request.CurrencyCode}";
@@ -78,7 +76,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 		_paymentStatus = (IsSupported, isApplePay) switch
 		{
 			(false, _) => "This device can't show a payment sheet.",
-			(true, true) => "Tap the button to show the payment sheet of Apple Pay.",
+			(true, true) => "Tap the pay button to show the payment sheet of Apple Pay.",
 			(true, false) => "Tap the pay button to show the payment sheet of Google Pay.",
 		};
 
@@ -90,10 +88,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
 	public Command PayCommand { get; }
 
 	public bool IsSupported { get; }
-
-	public bool HasPayButton { get; }
-
-	public bool HasPlainButton { get; }
 
 	public string StatusGlyph { get; }
 

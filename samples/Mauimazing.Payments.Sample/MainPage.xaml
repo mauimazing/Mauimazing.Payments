@@ -121,7 +121,7 @@
                           RowDefinitions="Auto,Auto,Auto"
                           ColumnSpacing="12"
                           RowSpacing="10"
-                          IsVisible="{Binding HasPayButton}">
+                          IsVisible="{Binding IsSupported}">
                         <VerticalStackLayout Spacing="2" VerticalOptions="Center">
                             <Label Text="Wording" />
                             <Label Text="PayButton.Label" Style="{StaticResource Caption}" />
@@ -147,7 +147,7 @@
 
                         <VerticalStackLayout Grid.Row="2" Spacing="2" VerticalOptions="Center">
                             <Label Text="Corner radius" />
-                            <Label Text="PayButton.CornerRadius, where -1 keeps the radius of Google" Style="{StaticResource Caption}" />
+                            <Label Text="PayButton.CornerRadius, where -1 keeps the radius of the provider" Style="{StaticResource Caption}" />
                         </VerticalStackLayout>
                         <Picker Grid.Row="2"
                                 Grid.Column="1"
@@ -163,11 +163,8 @@
                                         Appearance="{Binding Appearance}"
                                         CornerRadius="{Binding CornerRadius}"
                                         Command="{Binding PayCommand}"
-                                        IsVisible="{Binding IsSupported}" />
-
-                    <Button Text="Show the payment sheet"
-                            Command="{Binding PayCommand}"
-                            IsVisible="{Binding HasPlainButton}" />
+                                        IsVisible="{Binding IsSupported}"
+                                        MinimumHeightRequest="48" />
 
                     <Grid ColumnDefinitions="Auto,*">
                         <ActivityIndicator IsRunning="{Binding IsPaying}"
