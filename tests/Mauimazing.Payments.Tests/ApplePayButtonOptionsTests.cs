@@ -41,11 +41,12 @@ public sealed class ApplePayButtonOptionsTests
 	}
 
 	[Theory]
-	[InlineData(PayButtonLabel.Buy, 140, 30, 140)]
-	[InlineData(PayButtonLabel.Buy, 140, 48, 224)]
-	[InlineData(PayButtonLabel.Subscribe, 140, 60, 280)]
+	[InlineData(PayButtonLabel.Buy, 140, 30, 165)]
+	[InlineData(PayButtonLabel.Checkout, 140, 48, 264)]
+	[InlineData(PayButtonLabel.Subscribe, 140, 60, 330)]
+	[InlineData(PayButtonLabel.Plain, 100, 30, 100)]
 	[InlineData(PayButtonLabel.Plain, 100, 48, 160)]
-	public void GetSize_HigherButton_GrowsTheWidthInProportion(PayButtonLabel label, double width, double height, double expected)
+	public void GetSize_Height_GivesTheWordingRoomInProportion(PayButtonLabel label, double width, double height, double expected)
 	{
 		var options = ApplePayButtonOptions.Create(new PayButton { Label = label });
 

@@ -22,9 +22,9 @@ internal sealed record ApplePayButtonOptions(int ButtonType, int ButtonStyle, in
 
 	public const int StyleAutomatic = 3;
 
-	private const double MinimumHeight = 30;
+	private const double LogoAspectRatio = 100.0 / 30;
 
-	private double MinimumWidth => ButtonType == TypePlain ? 100 : 140;
+	private const double WordingAspectRatio = 5.5;
 
 	public static ApplePayButtonOptions Create(PayButton button) =>
 		new(
@@ -34,9 +34,9 @@ internal sealed record ApplePayButtonOptions(int ButtonType, int ButtonStyle, in
 
 	public Size GetSize(Size measured, double maximumWidth)
 	{
-		var proportionalWidth = MinimumWidth * measured.Height / MinimumHeight;
+		var aspectRatio = ButtonType == TypePlain ? LogoAspectRatio : WordingAspectRatio;
 
-		return new Size(Math.Max(measured.Width, Math.Min(proportionalWidth, maximumWidth)), measured.Height);
+		return new Size(Math.Max(measured.Width, Math.Min(measured.Height * aspectRatio, maximumWidth)), measured.Height);
 	}
 
 	private static int GetButtonType(PayButtonLabel label) =>

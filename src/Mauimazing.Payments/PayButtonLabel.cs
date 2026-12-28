@@ -4,8 +4,9 @@ namespace Mauimazing.Payments;
 /// The wording on a <see cref="PayButton"/>, which stands next to the logo of the provider.
 /// </summary>
 /// <remarks>
-/// The provider draws the wording in the language of the device. On iOS, Apple draws the logo alone where the wording
-/// doesn't fit the width of the button.
+/// Google draws the wording in the language of the device. Apple draws it in the language that iOS chose for the app,
+/// which is one that the app declares in its <c>Info.plist</c> file, and draws the logo alone where the wording doesn't
+/// fit the width of the button.
 /// </remarks>
 public enum PayButtonLabel
 {

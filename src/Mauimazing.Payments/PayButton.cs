@@ -7,15 +7,15 @@ namespace Mauimazing.Payments;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The view shows the pay button of Google Pay on Android and of Apple Pay on iOS. The provider draws it in the
-/// language of the device. On Mac Catalyst and Windows the view is empty, so a page with the button loads on every
-/// platform.
+/// The view shows the pay button of Google Pay on Android and of Apple Pay on iOS. On Mac Catalyst and Windows the view
+/// is empty, so a page with the button loads on every platform.
 /// </para>
 /// <para>
 /// Apple asks for a button that is at least 30 units high, and at least 100 units wide for
-/// <see cref="PayButtonLabel.Plain"/> and 140 units wide for every other wording. The view asks its layout for that
-/// size on iOS, and for more width when it is higher, because the wording grows with the height. Set
-/// <see cref="VisualElement.MinimumHeightRequest"/> to make the button as high as the other buttons of the page.
+/// <see cref="PayButtonLabel.Plain"/> and 140 units wide for every other wording. On iOS the view is 30 units high
+/// unless its layout or a height request makes it higher, and it asks for more width as it gets higher, because the
+/// wording grows with the height. Set <see cref="VisualElement.MinimumHeightRequest"/> to make the button as high as
+/// the other buttons of the page.
 /// </para>
 /// <para>
 /// The view doesn't open the payment sheet and doesn't hide itself. Handle <see cref="Clicked"/> or set
