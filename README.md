@@ -1,6 +1,6 @@
 # Mauimazing.Payments
 
-[![NuGet](https://img.shields.io/nuget/v/Mauimazing.Payments)](https://www.nuget.org/packages/Mauimazing.Payments)
+[![NuGet](https://img.shields.io/nuget/v/Com.Mauimazing.Payments)](https://www.nuget.org/packages/Com.Mauimazing.Payments)
 [![CI](https://github.com/mauimazing/Mauimazing.Payments/actions/workflows/ci.yml/badge.svg)](https://github.com/mauimazing/Mauimazing.Payments/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/mauimazing/Mauimazing.Payments/blob/main/LICENSE)
 
@@ -49,7 +49,7 @@ The [`samples`](https://github.com/mauimazing/Mauimazing.Payments/tree/main/samp
 ## Installation
 
 ```shell
-dotnet add package Mauimazing.Payments
+dotnet add package Com.Mauimazing.Payments
 ```
 
 Register the plugin in `MauiProgram.cs`:

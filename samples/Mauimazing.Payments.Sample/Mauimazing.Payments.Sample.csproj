@@ -53,7 +53,7 @@
 	<ItemGroup>
 		<!--
 			The sample references the library source so you can test changes straight away.
-			In your own app, install the NuGet package instead: dotnet add package Mauimazing.Payments
+			In your own app, install the NuGet package instead: dotnet add package Com.Mauimazing.Payments
 		-->
 		<ProjectReference Include="..\..\src\Mauimazing.Payments\Mauimazing.Payments.csproj" />
 	</ItemGroup>
